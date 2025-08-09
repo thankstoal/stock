@@ -1,2 +1,5 @@
 # 자동 생성된 output 폴더 무시
 outputs/
+
+# macOS 시스템 파일
+.DS_Store
