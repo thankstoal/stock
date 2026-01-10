@@ -3,3 +3,8 @@ outputs/
 
 # macOS 시스템 파일
 .DS_Store
+
+# 데이터 및 임시 폴더
+data/
+old/
+results/
