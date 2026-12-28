@@ -29,7 +29,7 @@ for filename in sorted(dca_files):
         print(f"업데이트 중: {stock_name} ({ticker}) - {formatted_date}")
 
         # dca_simulator.py 실행
-        input_data = f"{ticker}\n{stock_name}\n{formatted_date}\n100000\n"
+        input_data = f"{ticker}\n{stock_name}\n{formatted_date}\n1000000\n"
 
         try:
             result = subprocess.run(

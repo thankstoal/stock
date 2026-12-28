@@ -37,13 +37,13 @@ def fetch_stock_data(ticker, start_date, end_date=None):
     return df
 
 
-def simulate_dca(df, investment_amount=100000):
+def simulate_dca(df, investment_amount=1000000):
     """
     적립식 매수 시뮬레이션
 
     Args:
         df: 주식 데이터 DataFrame
-        investment_amount: 매회 투자 금액 (기본 10만원)
+        investment_amount: 매회 투자 금액 (기본 100만원)
 
     Returns:
         DataFrame: 시뮬레이션 결과 (누적 투자금, 보유 주식수, 평가액, 수익률 등)
@@ -188,49 +188,40 @@ def create_visualization(df, results, ticker, stock_name, investment_amount):
     start_date = start_date_obj.strftime('%Y-%m-%d')
     end_date = end_date_obj.strftime('%Y-%m-%d')
 
-    annotation_text = (
-        f"<b>최종 결과</b><br>"
-        f"종목: {stock_name} ({ticker})<br>"
-        f"투자 기간: {total_days}일<br>"
-        f"시작일: {start_date}<br>"
-        f"종료일: {end_date}<br>"
-        f"총 투자금: ₩{final_result['total_invested']:,.0f}<br>"
-        f"평가액: ₩{final_result['current_value']:,.0f}<br>"
-        f"수익: ₩{final_result['profit']:,.0f}<br>"
-        f"수익률: {final_result['profit_rate']:.2f}%<br>"
-        f"보유 주식: {final_result['total_shares']:.4f}주"
+    # 서브타이틀로 최종 결과 표시
+    title_text = (
+        f"{stock_name} ({ticker}) 적립식 매수 시뮬레이션 (1회 투자금: ₩{investment_amount:,})<br>"
+        f"<sub>투자기간: {start_date} ~ {end_date} ({total_days}일)<br>"
+        f"총 투자금: ₩{final_result['total_invested']:,.0f} | "
+        f"평가액: ₩{final_result['current_value']:,.0f} | "
+        f"수익: ₩{final_result['profit']:,.0f} | "
+        f"수익률: <b>{final_result['profit_rate']:.2f}%</b></sub>"
     )
 
     # 레이아웃 설정
     fig.update_layout(
-        title=f"{stock_name} ({ticker}) 적립식 매수 시뮬레이션 (1회 투자금: ₩{investment_amount:,})",
+        title=dict(
+            text=title_text,
+            y=0.95,
+            x=0.5,
+            xanchor='center',
+            yanchor='top',
+            pad=dict(t=20, b=20)
+        ),
         height=600,
         showlegend=True,
         hovermode='x unified',
         font=dict(family="Malgun Gothic, Arial"),
         plot_bgcolor='white',  # 그래프 영역 배경색
         paper_bgcolor='white',  # 전체 배경색
+        margin=dict(t=140, b=50, l=50, r=50),  # 상단 여백
         legend=dict(
             orientation="h",
             yanchor="bottom",
             y=1.02,
             xanchor="right",
             x=1
-        ),
-        annotations=[
-            dict(
-                text=annotation_text,
-                xref="paper", yref="paper",
-                x=0.02, y=0.98,
-                xanchor='left', yanchor='top',
-                showarrow=False,
-                bordercolor="black",
-                borderwidth=1,
-                borderpad=10,
-                bgcolor="rgba(255, 255, 255, 0.9)",
-                font=dict(size=11)
-            )
-        ]
+        )
     )
 
     # x축, y축 라벨 설정
@@ -280,9 +271,9 @@ def main():
     ticker = input("종목 코드를 입력하세요 (예: 005930.KS): ").strip()
     stock_name = input("종목명을 입력하세요 (예: 삼성전자): ").strip()
     start_date = input("시작일을 입력하세요 (YYYY-MM-DD): ").strip()
-    investment_str = input("1회 투자 금액을 입력하세요 (기본: 100000원): ").strip()
+    investment_str = input("1회 투자 금액을 입력하세요 (기본: 1000000원): ").strip()
 
-    investment_amount = int(investment_str) if investment_str else 100000
+    investment_amount = int(investment_str) if investment_str else 1000000
 
     print()
 

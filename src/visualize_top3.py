@@ -127,30 +127,43 @@ def create_trend_line_chart(results):
 
     return fig
 
-def create_heatmap(results):
+def create_heatmap(results, window_months):
     """월별 탑 3 종목 히트맵"""
-    # 모든 종목의 월별 빈도 수집
-    stock_freq = defaultdict(dict)
-    months = sorted(results.keys())
+    # 모든 종목의 월별 빈도 및 평균 순위 수집
+    stock_data = defaultdict(dict)
+
+    # 최근 12개월만 선택 (내림차순 정렬 후 12개 선택, 다시 오름차순)
+    all_months = sorted(results.keys(), reverse=True)[:12]
+    months = sorted(all_months)
 
     # 월을 숫자 형식으로 변환 (예: '2025-03' -> '3월')
-    month_labels = [str(int(month.split('-')[1])) + '월' for month in months]
+    month_labels = [f"{int(month[5:])}월" for month in months]
 
     for month in months:
         for item in results[month]['top3']:
             stock = item['stock']
             count = item['count']
-            stock_freq[stock][month] = count
+            avg_rank = item.get('avg_rank', 0)
+            stock_data[stock][month] = (count, avg_rank)
 
-    # 데이터프레임 생성
-    data = []
-    all_stocks = sorted(stock_freq.keys())
+    # 데이터 생성
+    data = []  # 빈도수
+    avg_rank_data = []  # 평균 순위
+    all_stocks = sorted(stock_data.keys())
 
     for stock in all_stocks:
         row = []
+        rank_row = []
         for month in months:
-            row.append(stock_freq[stock].get(month, 0))
+            if month in stock_data[stock]:
+                count, avg_rank = stock_data[stock][month]
+                row.append(count)
+                rank_row.append(avg_rank)
+            else:
+                row.append(0)
+                rank_row.append(0)
         data.append(row)
+        avg_rank_data.append(rank_row)
 
     # 히트맵 생성
     fig = go.Figure(data=go.Heatmap(
@@ -158,12 +171,13 @@ def create_heatmap(results):
         x=month_labels,
         y=all_stocks,
         colorscale='YlOrRd',
-        hovertemplate='종목: %{y}<br>기준월: %{x}<br>빈도: %{z}회<extra></extra>',
+        customdata=avg_rank_data,
+        hovertemplate='종목: %{y}<br>기준월: %{x}<br>빈도: %{z}회<br>평균 순위: %{customdata:.1f}<extra></extra>',
         colorbar=dict(title="빈도")
     ))
 
     fig.update_layout(
-        title='월별 종목 빈도 히트맵 (탑 3 진입 종목 전체)<br><sub>※ 각 월은 해당 월 포함 과거 3개월 데이터 기준 (예: 12월 = 10, 11, 12월 분석)</sub>',
+        title=f'월별 종목 빈도 히트맵 (탑 3 진입 종목 전체)<br><sub>※ 각 월은 해당 월 포함 과거 {window_months}개월 데이터 기준</sub>',
         xaxis_title='기준월',
         yaxis_title='종목',
         height=max(600, len(all_stocks) * 15),
@@ -282,18 +296,29 @@ def create_animated_bar_chart(results):
     return fig
 
 def main():
-    # 결과 로드
-    results = load_results('results/rolling_top3_results.json')
+    # 결과 로드 (2개월, 3개월 결과 모두 포함)
+    all_results = load_results('results/rolling_top3_results.json')
 
     print("📊 히트맵 생성 중...")
 
-    # 히트맵만 생성
-    fig = create_heatmap(results)
-    fig.write_html('results/top3_heatmap.html')
+    # 2개월 히트맵 생성
+    results_2m = all_results.get('2months', {})
+    if results_2m:
+        fig_2m = create_heatmap(results_2m, 2)
+        fig_2m.write_html('results/top3_heatmap_2m.html')
+        print("  - 2개월 기준 히트맵 생성 완료")
+
+    # 3개월 히트맵 생성
+    results_3m = all_results.get('3months', {})
+    if results_3m:
+        fig_3m = create_heatmap(results_3m, 3)
+        fig_3m.write_html('results/top3_heatmap_3m.html')
+        print("  - 3개월 기준 히트맵 생성 완료")
 
     print("\n✅ 히트맵 생성 완료!")
     print("\n생성된 파일:")
-    print("  - results/top3_heatmap.html")
+    print("  - results/top3_heatmap_2m.html (2개월 기준)")
+    print("  - results/top3_heatmap_3m.html (3개월 기준)")
     print("\n브라우저에서 HTML 파일을 열어서 확인하세요!")
 
 if __name__ == "__main__":
