@@ -66,7 +66,7 @@ def get_stock_stats(base_month, stock_name, top3_results):
     Args:
         base_month: '2025-03'
         stock_name: '삼성전자'
-        top3_results: rolling_top3_results.json 데이터
+        top3_results: rolling_top3_results.json의 '3months' 데이터
 
     Returns:
         dict: {'count': 6, 'avg_rank': 5.5}
@@ -162,9 +162,9 @@ def analyze_all():
     print("=" * 80)
     print()
 
-    # rolling_top3_results.json 로드
+    # rolling_top3_results.json 로드 (3개월 롤링 기준 사용)
     with open('results/rolling_top3_results.json', 'r', encoding='utf-8') as f:
-        top3_results = json.load(f)
+        top3_results = json.load(f)['3months']
 
     # results 폴더에서 DCA 파일 찾기 (old 폴더 제외)
     dca_files = glob.glob('results/dca_*.html')
@@ -207,7 +207,7 @@ def analyze_all():
 
         # 결과 저장
         analysis_results.append({
-            '기준월': base_month[-2:] + '.' + base_month[:4][-2:],  # 2025-03 -> 25.03
+            '기준월': base_month[2:].replace('-', '.'),  # 2025-03 -> 25.03
             '종목명': stock_name,
             '투자시작일': start_date[2:].replace('-', '.'),  # 2025-04-01 -> 25.04.01
             '등장횟수': stats['count'],
