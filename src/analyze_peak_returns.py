@@ -10,6 +10,7 @@ import os
 import glob
 import re
 import json
+import unicodedata
 
 
 def parse_dca_filename(filename):
@@ -22,8 +23,11 @@ def parse_dca_filename(filename):
     Returns:
         dict: {'start_date': '2025-04-01', 'ticker': '005930.KS', 'stock_name': '삼성전자'}
     """
-    # 파일명 패턴: dca_YYYYMMDD_TICKERKS_종목명.html
-    pattern = r'dca_(\d{8})_(\d+)KS_(.+)\.html'
+    # macOS 파일명은 한글 자모가 분리(NFD)되어 있을 수 있어 NFC로 통일
+    filename = unicodedata.normalize('NFC', filename)
+
+    # 파일명 패턴: dca_YYYYMMDD_TICKER(KS|KQ)_종목명.html
+    pattern = r'dca_(\d{8})_(\d+)(KS|KQ)_(.+)\.html'
     match = re.match(pattern, filename)
 
     if not match:
@@ -31,11 +35,12 @@ def parse_dca_filename(filename):
 
     date_str = match.group(1)
     ticker_code = match.group(2)
-    stock_name = match.group(3)
+    market = match.group(3)
+    stock_name = match.group(4)
 
     # 날짜 포맷 변환: 20250401 -> 2025-04-01
     start_date = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:]}"
-    ticker = f"{ticker_code}.KS"
+    ticker = f"{ticker_code}.{market}"
 
     return {
         'start_date': start_date,
